@@ -5,7 +5,7 @@
       <stop offset="1" stop-color="#0ea5e9"/>
     </linearGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0b1220"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="14" fill="#0b1220" stroke="#334155" stroke-width="1"/>
   <circle cx="27" cy="27" r="14" fill="none" stroke="url(#lens)" stroke-width="4"/>
   <line x1="37.5" y1="37.5" x2="51" y2="51" stroke="url(#lens)" stroke-width="5" stroke-linecap="round"/>
   <circle cx="27" cy="27" r="6" fill="#34d399" opacity="0.22"/>

@@ -1,13 +1,31 @@
+<div align="center">
+
+<img src="icon.svg" width="96" alt="">
+
 # dsh-free-web-search
 
+**`web_search` for DeepSeek Harness, without paying for a search API.**<br>
+Tavily, Exa and You.com keyless, Stack Overflow and GitHub for the right queries, X through Grok Build, and a Wikipedia and Hacker News floor.
+
 [![npm](https://img.shields.io/npm/v/%40natgurlain%2Fdsh-free-web-search?label=npm)](https://www.npmjs.com/package/@natgurlain/dsh-free-web-search)
-[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![CI](https://github.com/natgurlain/dsh-free-web-search/actions/workflows/ci.yml/badge.svg)](https://github.com/natgurlain/dsh-free-web-search/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
+![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.1%2B-success)
+![Dependencies](https://img.shields.io/badge/dependencies-0-success)
+
+[Quick start](#quick-start) · [Backends](#backends) · [Default behavior](#default-behavior) · [Check your setup](#check-your-setup-from-a-terminal) · [Configuration](#configuration)
+
+</div>
+
+---
 
 ![Terminal recording: an error query answered with Stack Overflow questions first, a query filtered by site and time, and a check of every source](./docs/demo.svg)
 
 A free web-search provider for the [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 web capability seam (`ctx.web`). It registers the search provider id **`free`**,
 so the built-in `web_search` tool works without paying for a search API.
+
+## Why
 
 - **General web first:** Tavily answers out of the box in its keyless mode, and
   reliably once you add a free Tavily API key (1,000 credits/month, no card).
@@ -35,13 +53,7 @@ so the built-in `web_search` tool works without paying for a search API.
   `Retry-After` passes, and a repeated query is answered from memory.
 - **No dependencies:** Node's global `fetch` is the only network client.
 
-## Requirements
-
-- DeepSeek Harness `0.2.2-rc.1` up to (but excluding) `0.3.0`.
-- No other runtime dependencies.
-- Optional: [Grok Build](https://x.ai/cli) (`grok`), signed in, for X search.
-
-## Install
+## Quick start
 
 In DeepSeek Harness open **Plugins → Add plugin**, enter:
 
@@ -62,6 +74,12 @@ To install a local checkout instead, pass its path:
 ```bash
 dsh plugin --profile <name> add /absolute/path/to/dsh-free-web-search
 ```
+
+Requirements:
+
+- DeepSeek Harness `0.2.2-rc.1` up to (but excluding) `0.3.0`.
+- No other runtime dependencies.
+- Optional: [Grok Build](https://x.ai/cli) (`grok`), signed in, for X search.
 
 ### First run: add the free Tavily key
 
@@ -104,6 +122,34 @@ There are three kinds of backend:
 | `duckduckgo`  | DuckDuckGo consumer HTML endpoint (`html.duckduckgo.com/html/`) | none | **opt-in, not in the default chain**; not an official API, no key exists for it, and plain HTTP clients usually get a CAPTCHA; see below |
 | `wikipedia`   | Wikipedia Action API        | none       | keyless, encyclopedic results only |
 | `hackernews`  | Hacker News (Algolia)       | none       | keyless, tech/community results only |
+
+<details>
+<summary><b>DuckDuckGo is opt-in (read before enabling it)</b></summary>
+
+DuckDuckGo has **no official API that returns web results**. Its only documented
+machine endpoint is the deprecated Instant Answer API, which returns entity
+cards, not search results. The consumer HTML endpoints are not a sanctioned
+search API: DuckDuckGo's acceptable-use policy does not authorize automated
+access, and the service responds to many automated clients with an HTTP 202
+"anomaly" CAPTCHA page.
+
+There is also **no API key** that unlocks it: DuckDuckGo sells no search API,
+and the scrapers that still get through do so by imitating a browser's TLS
+fingerprint with native libraries, which a zero-dependency plugin cannot do.
+
+For that reason the `duckduckgo` backend is **not in the default chain** since
+0.2.0. It still works from some networks (on 2026-11-11 Node's `fetch` got
+results where `curl` did not; on 2026-11-17 it was the reverse), so it remains
+available:
+
+- To try it, add `"duckduckgo"` to `backends`, after the sanctioned backends.
+  You are responsible for how the endpoint is used.
+- A CAPTCHA is reported as an error and the backend is paused for 15 minutes,
+  so a blocked network pays for one failed request, not one per search.
+- If you need a compliant, stable DuckDuckGo-backed path, run **SearXNG with
+  its DuckDuckGo engine enabled** and use the `searxng` backend.
+
+</details>
 
 ## Default behavior
 
@@ -228,31 +274,6 @@ environment (`TAVILY_API_KEY`, `BRAVE_SEARCH_API_KEY`), a SearXNG instance
 from `SEARXNG_BASE_URL`. The command cannot see the cooldowns of a running
 harness; it shows what is reachable from your machine right now.
 
-## DuckDuckGo is opt-in (read before enabling it)
-
-DuckDuckGo has **no official API that returns web results**. Its only documented
-machine endpoint is the deprecated Instant Answer API, which returns entity
-cards, not search results. The consumer HTML endpoints are not a sanctioned
-search API: DuckDuckGo's acceptable-use policy does not authorize automated
-access, and the service responds to many automated clients with an HTTP 202
-"anomaly" CAPTCHA page.
-
-There is also **no API key** that unlocks it: DuckDuckGo sells no search API,
-and the scrapers that still get through do so by imitating a browser's TLS
-fingerprint with native libraries, which a zero-dependency plugin cannot do.
-
-For that reason the `duckduckgo` backend is **not in the default chain** since
-0.2.0. It still works from some networks (on 2026-11-11 Node's `fetch` got
-results where `curl` did not; on 2026-11-17 it was the reverse), so it remains
-available:
-
-- To try it, add `"duckduckgo"` to `backends`, after the sanctioned backends.
-  You are responsible for how the endpoint is used.
-- A CAPTCHA is reported as an error and the backend is paused for 15 minutes,
-  so a blocked network pays for one failed request, not one per search.
-- If you need a compliant, stable DuckDuckGo-backed path, run **SearXNG with
-  its DuckDuckGo engine enabled** and use the `searxng` backend.
-
 ## Configuration
 
 The plugin exports a configuration schema, so the fields below are validated
@@ -274,6 +295,9 @@ masked. To set them by hand, override the plugin row in the profile's
     totalTimeoutMs: 28000
     cacheTtlSeconds: 300
 ```
+
+<details>
+<summary><b>All fields</b></summary>
 
 | Field | Default | Meaning |
 | ----- | ------- | ------- |
@@ -299,7 +323,10 @@ then the process environment.
 To use `brave` first, move it before `tavily` in `backends`. To disable a
 backend, remove it from the list; an empty list makes the provider unavailable.
 
-### SearXNG setup
+</details>
+
+<details>
+<summary><b>SearXNG setup</b></summary>
 
 Self-hosted SearXNG serves JSON once `settings.yml` includes it:
 
@@ -315,7 +342,10 @@ Public instances commonly disable JSON and answer 403, so point
 set includes DuckDuckGo, which makes this the recommended way to get
 DuckDuckGo results without direct scraping.
 
-## Wiring
+</details>
+
+<details>
+<summary><b>How the bundle wires itself in</b></summary>
 
 `cordis.patch.yml` inserts the provider row and pins the web service:
 
@@ -334,6 +364,8 @@ The profile layer applies after this bundle, so a selection saved from the Web
 search settings page (or a profile-level `web` row) wins over this pin. In that
 page the provider is listed as **Free web search**. `web_fetch` keeps using the
 shipped anonymous HTTP fetch provider, whose id is `http`.
+
+</details>
 
 ## Notes and limits
 
@@ -393,6 +425,14 @@ There is no build step and nothing to install; the package ships plain ESM.
 
 - License and publication: MIT, published as
   `@natgurlain/dsh-free-web-search`.
+
+## More DSH plugins
+
+| | Plugin | What it does |
+|---|---|---|
+| <img src="https://github.com/natgurlain/dsh-browser-agent/blob/main/packages/browser/bridge-browser/icon.svg?raw=true" width="36" alt=""> | [**dsh-browser-agent**](https://github.com/natgurlain/dsh-browser-agent) | An AI agent for your real browser that asks before it acts |
+| <img src="https://github.com/natgurlain/dsh-dreaming/blob/main/icon.svg?raw=true" width="36" alt=""> | [**dsh-dreaming**](https://github.com/natgurlain/dsh-dreaming) | Turns past sessions into reviewed, versioned memory while you're idle |
+| <img src="https://github.com/natgurlain/dsh-remote/blob/main/icon.svg?raw=true" width="36" alt=""> | [**dsh-remote**](https://github.com/natgurlain/dsh-remote) | Work on a remote machine over SSH; keys and models stay local |
 
 ## License
 
