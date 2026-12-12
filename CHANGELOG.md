@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.4 — 2026-12-12
+
+### Changed
+
+- The release workflow now publishes directly to npm (`npm publish`) instead of
+  staging the version for maintainer approval, so a tagged release goes live
+  automatically.
+
+## 0.3.3 — 2026-12-12
+
+### Changed
+
+- The README now cross-links the full DSH plugin suite.
+
+## 0.3.2 — 2026-12-12
+
+### Changed
+
+- `engines.dsh` widened so the plugin loads on dsh 0.3.x.
+
 ## 0.3.1 — 2026-11-19
 
 First published version of the 0.3 line; 0.3.0 was tagged but never reached
